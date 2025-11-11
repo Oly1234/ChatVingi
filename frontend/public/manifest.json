@@ -1,10 +1,11 @@
 {
-  "name": "Vingi T\u00eaxtil",
+  "name": "Vingi T\u00eaxtil - Atendimento",
   "short_name": "Vingi",
+  "description": "Sistema de atendimento virtual da Vingi Têxtil",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#003366",
-  "theme_color": "#003366",
+  "background_color": "#0078D4",
+  "theme_color": "#0078D4",
   "icons": [
     { "src": "/icons/android-48.png",   "sizes": "48x48",   "type": "image/png" },
     { "src": "/icons/android-72.png",   "sizes": "72x72",   "type": "image/png" },
