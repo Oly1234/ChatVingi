@@ -1,49 +1,70 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vingi Têxtil • Atendimento Virtual</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style-modern.css">
+  
   <!-- PWA Manifest & Favicon -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#003366">
+  <meta name="theme-color" content="#0078D4">
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any">
-  <!-- Apple Touch Icon for iOS -->
   <link rel="apple-touch-icon" sizes="180x180" href="icons/ios-180.png">
+  
   <!-- Font Awesome para ícones -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLMD/CDQeJEXyB/M0/dO0Q56A9J+Y0A/J+H+5d+Vw/f+U1t2j/L/Q+g/Sg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
 </head>
 <body>
   <div class="app">
-    <header class="hero hero-dark">
-      <img src="logo.png" onerror="this.onerror=null;this.src='https://placehold.co/150x54/0B141A/9fbad1?text=Vingi+Têxtil'" alt="Vingi Têxtil" class="logo" />
+    <!-- HEADER -->
+    <header class="hero">
+      <img src="logo.png" 
+           onerror="this.onerror=null;this.src='https://placehold.co/200x70/0078D4/FFFFFF?text=Vingi+Têxtil&font=roboto'" 
+           alt="Vingi Têxtil" 
+           class="logo" />
       <h1>Atendimento Virtual</h1>
-      <p class="subtitle">Seu ponto de contato com a Vingi Têxtil</p>
-      <a href="#" id="admin-access-link" style="position: absolute; top: 10px; right: 20px; color: #9fbad1; font-size: 14px; text-decoration: none;">Admin</a>
+      <p class="subtitle">Seu canal de comunicação com a Vingi Têxtil</p>
+      <a href="#" id="admin-access-link" class="admin-access-link">
+        <i class="fas fa-user-shield"></i> Admin
+      </a>
     </header>
 
+    <!-- CHAT CONTAINER -->
     <main id="chat" class="chat">
       <div id="messages" class="messages"></div>
       <div id="chips" class="chips"></div>
     </main>
   </div>
   
-  <!-- CRÍTICO: Container para a área fixa do composer (Rodapé Fixo) -->
+  <!-- FOOTER FIXO COM COMPOSER -->
   <footer id="chat-footer-fixed" class="chat-footer">
-    <div id="upload-area" class="upload-controls" style="display: none;">
-        <!-- A área de upload será injetada aqui pelo script.js -->
+    <!-- Área de Upload (oculta por padrão) -->
+    <div id="upload-area" class="upload-controls">
+      <input type="file" id="upload-input" multiple />
+      <button id="upload-btn" class="btn btn-primary">
+        <i class="fas fa-paperclip"></i> Anexar Arquivo
+      </button>
+      <button id="skip-upload-btn" class="btn btn-secondary">
+        Finalizar sem Anexo
+      </button>
+      <div id="file-preview"></div>
+      <div id="progress-container" style="display:none;">
+        <div id="progress-bar"></div>
+      </div>
     </div>
+    
+    <!-- Composer Principal -->
     <div id="composer" class="composer">
-      <!-- Botão de gravação de voz. Ao clicar, inicia o reconhecimento de voz e preenche o campo de texto. -->
-      <button id="audio-btn" class="audio-btn" title="Falar">
+      <button id="audio-btn" class="audio-btn" title="Gravar Áudio">
         <i class="fas fa-microphone"></i>
       </button>
-      <input id="text" type="text" placeholder="Digite aqui..." autocomplete="off">
-      <button id="send">Enviar</button>
+      <input id="text" type="text" placeholder="Digite sua mensagem..." autocomplete="off">
+      <button id="send" class="btn btn-primary">Enviar</button>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <!-- Script Principal -->
+  <script src="script-modern.js"></script>
 </body>
 </html>
