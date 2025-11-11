@@ -1,0 +1,42 @@
+{
+  "contacts": {
+    "curriculum": "55xxxxxxxxxxx",
+    "amostras": "55xxxxxxxxxxx",
+    "estampas": "55xxxxxxxxxxx",
+    "atendimento": "55xxxxxxxxxxx",
+    "site": "https://www.vingitextil.com.br",
+    "admin_wa": "55xxxxxxxxxxx"
+  },
+  "ui": {
+    "chips": [
+      {
+        "label": "Enviar Currículo",
+        "category": "CURRICULUM"
+      },
+      {
+        "label": "Pedir Amostras/Cotação",
+        "category": "AMOSTRAS"
+      },
+      {
+        "label": "Desenvolvimento/Estampas",
+        "category": "ESTAMPAS"
+      },
+      {
+        "label": "Atendimento Geral/Outros",
+        "category": "ATENDIMENTO"
+      },
+      {
+        "label": "Conhecer o site",
+        "category": "SITE"
+      }
+    ]
+  },
+  "kbContextual": {
+    "CURRICULUM": "Setor de Recursos Humanos. Lida com seleção de candidatos, vagas de emprego e estágios. Especializado em recrutamento de profissionais para a indústria têxtil.",
+    "AMOSTRAS": "Setor Comercial. Lida com pedidos de amostras, cotações, informações sobre produtos e atendimento a clientes recorrentes e novos.",
+    "ESTAMPAS": "Setor de Desenvolvimento e Estamparia. Lida com fornecedores, criação de novas estampas, desenvolvimento técnico de malhas e tecidos especiais.",
+    "ATENDIMENTO": "Setor de Suporte Geral. Lida com dúvidas administrativas, problemas técnicos gerais, reclamações e outros assuntos não abordados pelas categorias acima."
+  },
+  "initialMessage": "Olá! Seja bem-vindo(a) ao Atendimento Virtual da Vingi Têxtil, a sua fábrica de malhas e tecidos. Para direcionar melhor o seu atendimento, por favor, escolha uma das opções abaixo ou digite sua necessidade.",
+  "termsWhatsapp": "Ao continuar no WhatsApp, você concorda com nossos termos de uso e política de privacidade. Todas as conversas e dados fornecidos serão registrados e utilizados apenas para fins de atendimento e melhoria dos nossos serviços, e você se compromete a manter uma comunicação profissional e focada no assunto da Vingi Têxtil."
+}
