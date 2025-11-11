@@ -703,6 +703,29 @@ async function processChat(sessionId, message, currentMeta) {
           newMeta.transfer_ready = true;
         }
       }
+      
+      // HANDOFF LOGIC: Oferecer atendimento humano após coletar dados
+      if (
+        newMeta.status === 'ready_to_transfer' && 
+        newMeta.category !== 'CURRICULUM' &&
+        !newMeta.handoff_asked
+      ) {
+        newMeta.handoff_asked = true;
+        reply = `${reply}\n\nGostaria de falar com um de nossos atendentes para continuar o atendimento?`;
+        
+        // Retorna com flag para mostrar opções de handoff
+        await delay(Math.floor(Math.random() * 800) + 700);
+        await appendMessage(sessionId, 'user', message, contextualData);
+        await appendMessage(sessionId, 'assistant', JSON.stringify(aiResponse), newMeta);
+        
+        return {
+          response: reply,
+          chips: returnedChips,
+          meta: newMeta,
+          show_handoff_options: true,
+          termsWhatsapp: configCache.termsWhatsapp,
+        };
+      }
     }
   } catch (e) {
     console.error('Erro ao parsear JSON da OpenAI:', e);
