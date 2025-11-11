@@ -1,294 +1,275 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin • Vingi Têxtil</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLMD/CDQeJEXyB/M0/dO0Q56A9J+Y0A/J+H+5d+Vw/f+U1t2j/L/Q+g/Sg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <style>
-    /* Estilos Adicionais do Admin - Ajustados */
-    .card {
-      background: #0b141a;
-      border: 1px solid #111827;
-      border-radius: 20px;
-      padding: 30px; 
-      box-shadow: 0 4px 12px rgba(0,0,0,.2);
-      margin-bottom: 30px; 
-    }
-    .card label {
-      display: block;
-      margin-top: 15px; 
-      font-size: 16px; 
-      color: #9fbad1;
-      font-weight: bold;
-    }
-    /* CRÍTICO: Ajuste de input e textarea */
-    .card input, .card textarea {
-      width: 100%;
-      background: #0d1117;
-      border: 1px solid #30363d;
-      color: #e6edf3;
-      border-radius: 10px;
-      padding: 12px; 
-      font-size: 18px; 
-      margin-top: 8px;
-      resize: vertical;
-      box-sizing: border-box;
-    }
-    .data-table th, .data-table td {
-      border: 1px solid #1f2937;
-      padding: 12px 15px; 
-      font-size: 16px; 
-      vertical-align: middle;
-    }
-    /* Definição das Larguras da Tabela de Conversas (Auto/Responsivo) */
-    #conv-data-table {
-        width: 100%;
-        table-layout: fixed; 
-    }
-    
-    /* Estilo para as categorias de atendimento - Minimalista */
-    .dept-item {
-        display: grid;
-        /* Colunas ajustadas para melhor adaptação em telas menores */
-        grid-template-columns: minmax(100px, 2fr) minmax(150px, 4fr) minmax(150px, 3fr) 50px; 
-        gap: 20px; 
-        align-items: top; /* Alinha no topo para a textarea */
-        padding: 15px 0;
-        border-bottom: 1px solid #1f2937;
-    }
-    .dept-item:last-child { border-bottom: none; }
-    .dept-header {
-      font-size: 16px; 
-      font-weight: bold;
-      color: #cbd5e1;
-      border-bottom: 2px solid #1f2937;
-      padding-bottom: 10px;
-      margin-bottom: 5px;
-    }
-    .dept-item input, .dept-item textarea {
-      font-size: 16px !important; 
-      padding: 10px !important;
-    }
-    .dept-item textarea {
-      min-height: 40px;
-    }
-    .tab-buttons { display: flex; gap: 15px; margin-bottom: 30px; }
-    .tab-buttons button { background: #161b22; border: 1px solid #30363d; color: #e6edf3; font-size: 16px; padding: 10px 18px;}
-    .tab-buttons button.active { 
-        background: #1f6feb; 
-        border-color: #1f6feb; 
-        font-weight: bold; 
-    }
-    .detail-actions button, .detail-actions a {
-        font-size: 14px; 
-        padding: 8px 12px;
-    }
-    /* CRÍTICO: Alinhamento dos chips de filtro */
-    #conv-filters {
-        display: flex;
-        flex-direction: column; 
-        align-items: flex-start;
-        gap: 10px;
-    }
-    .filter-chips {
-        gap: 10px;
-        display: flex; 
-        flex-wrap: wrap;
-    }
-    /* Espaçamento após o botão Deletar Todas */
-    #delete-all-convs-btn {
-        margin-bottom: 25px; 
-    }
-    
-    .modal {
-        display: none; 
-        position: fixed; 
-        z-index: 1000;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        overflow: auto;
-        background-color: rgba(0,0,0,0.8);
-    }
-    .modal-content {
-        background-color: #0b141a;
-        margin: 5% auto; 
-        padding: 30px;
-        border: 1px solid #1f2937;
-        width: 90%; 
-        max-width: 1000px;
-        border-radius: 15px;
-        position: relative;
-    }
-    .modal-close {
-        color: #aaa;
-        float: right;
-        font-size: 38px;
-        font-weight: bold;
-        position: absolute;
-        top: 10px;
-        right: 30px;
-    }
-    .modal-close:hover,
-    .modal-close:focus {
-        color: #e6edf3;
-        text-decoration: none;
-        cursor: pointer;
-    }
-    #modal-viewer {
-        height: 60vh;
-        border: 1px solid #30363d;
-        background: #0d1117;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 20px;
-        border-radius: 10px;
-    }
-    #modal-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        padding-top: 10px;
-    }
-    .doc-preview-unavailable {
-        text-align: center;
-        font-size: 18px;
-        color: #9fbad1;
-    }
-    
-    /* CRÍTICO: Estilo para a barra de ação fixa do Modal de Detalhes */
-    .modal-detail-fixed-bar {
-        position: sticky;
-        top: 0;
-        background: #0b141a; 
-        padding-bottom: 15px;
-        margin-bottom: 15px;
-        border-bottom: 1px solid #1f2937;
-        z-index: 10;
-        border-top-left-radius: 15px;
-        border-top-right-radius: 15px;
-    }
-
-  </style>
+  <link rel="stylesheet" href="admin-modern.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
 </head>
 <body>
-  <div class="app">
-    <header class="hero hero-dark admin-header">
-      <h1>Painel Administrativo</h1>
-      <p class="subtitle">Gestão de Configurações e Atendimentos da Vingi Têxtil</p>
-      <a href="/index.html" id="back-to-chat-btn" style="position: absolute; top: 10px; left: 20px; color: #9fbad1; font-size: 14px; text-decoration: none;"><i class="fas fa-arrow-left"></i> Voltar ao Chat</a>
-    </header>
-
-    <section id="login-area" class="card" style="margin-top:12px; display:none;">
-      <h2>Acesso</h2>
-      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;max-width:480px">
-        <input id="admin-pass" type="password" placeholder="Chave de Acesso" />
-        <button id="btn-login" class="composer button">Entrar</button>
-      </div>
-      <div id="login-status" style="margin-top:15px;opacity:.85; font-size: 14px;"></div>
-    </section>
-
-    <section id="data-area" class="card" style="margin-top:12px;display:none">
-      
-      <div class="tab-buttons">
-          <button data-tab="config" class="active"><i class="fas fa-cogs"></i> Configurações</button>
-          <button data-tab="conversations"><i class="fas fa-comments"></i> Atendimentos</button>
-      </div>
-
-      <div id="tab-config" class="tab-content">
-          <label style="font-weight: bold; color: #cbd5e1; font-size: 20px;">Opções de Atendimento (Botões do Chat)</label>
-          <small style="display: block; color: #9fbad1; margin-bottom: 15px; font-size: 16px;">(Aqui você define o que o usuário pode escolher e como a IA deve reagir.)</small>
-          
-          <div class="dept-container">
-              <div id="dept-list">
-                  </div>
-              <button id="add-dept-btn" class="add-dept-btn" style="font-size: 16px; padding: 10px 15px;"><i class="fas fa-plus"></i> Adicionar Categoria</button>
-          </div>
-          
-          <div style="display:grid;grid-template-columns:1fr;gap:20px;margin-top:20px">
-            <label>Link do Site (URL - Categoria SITE)
-              <input id="c-site-url-placeholder" placeholder="URL do Site" />
-            </label>
-            </div>
-          
-          <label style="display:block;margin-top:20px">Mensagem Inicial do Chat (Antes dos Botões)
-            <input id="c-initial-message" placeholder="Ex: Olá, seja bem-vindo. Escolha uma opção..." />
-          </label>
-          
-          <label style="display:block;margin-top:20px">Instruções Customizadas (Prompt da IA)
-            <textarea id="c-prompt" placeholder="Ex: Priorize vendas grandes..."></textarea>
-          </label>
-          <label style="display:block;margin-top:20px">Base de Conhecimento General (KB)
-            <textarea id="c-kbgeneral" placeholder="Ex: A Vingi foi fundada em 1990. Produzimos malhas e tecidos."></textarea>
-          </label>
-          <label style="display:block;margin-top:20px">Termos de Uso do WhatsApp (Para Coleta de Dados)
-            <textarea id="c-terms-wa" placeholder="Ex: Ao fornecer seus dados, você concorda que..."></textarea>
-          </label>
-
-          <button id="c-save" class="composer button" style="margin-top:20px; font-size: 18px; padding: 12px 20px;"><i class="fas fa-save"></i> Salvar Configurações</button>
-          <div id="saved" style="margin-top:15px;opacity:.85; font-size: 14px;"></div>
-      </div>
-      
-      <div id="tab-conversations" class="tab-content" style="display:none;">
-          <h2><i class="fas fa-inbox"></i> Atendimentos Registrados</h2>
-          
-          <button id="delete-all-convs-btn" class="action-btn delete" style="font-size: 16px; padding: 10px 15px;"><i class="fas fa-skull-crossbones"></i> Deletar TODAS as Conversas (Atenção!)</button>
-          
-          <div id="conv-filters" style="margin-bottom: 20px;">
-              <span style="font-size: 16px; margin-bottom: 5px;">Filtrar por Categoria:</span>
-              <div id="category-chips-conv" class="filter-chips"></div>
-          </div>
-          <div id="conv-list-view">
-              <table id="conv-data-table" class="data-table">
-                  <thead><tr><th>Data</th><th>Categoria</th><th>Contato</th><th>Resumo IA</th><th>Ação</th></tr></thead>
-                  <tbody>
-                      </tbody>
-              </table>
-              <div id="conv-empty-data" style="padding: 20px; text-align: center; color: #9fbad1; font-size: 16px; display: none;">Nenhuma conversa encontrada.</div>
-          </div>
-      </div>
-    </section>
+  <!-- Loading Screen -->
+  <div id="loading-screen" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg-primary); z-index:9999; display:flex; align-items:center; justify-content:center;">
+    <div class="spinner"></div>
   </div>
 
-  <div id="conv-detail-modal" class="modal">
-    <span class="modal-close" id="conv-detail-close">&times;</span>
-    <div class="modal-content" id="conv-detail-content">
+  <!-- Login Screen -->
+  <div id="login-area" style="display:none; max-width:440px; margin:100px auto; padding:40px; background:var(--bg-card); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-xl);">
+    <h2 style="text-align:center; margin-bottom:24px;">Acesso Admin</h2>
+    <div class="config-field">
+      <label>Chave de Acesso</label>
+      <input id="admin-pass" type="password" placeholder="Digite a chave..." autocomplete="current-password" />
+    </div>
+    <button id="btn-login" class="btn btn-primary" style="width:100%; font-size:18px;">
+      <i class="fas fa-sign-in-alt"></i> Entrar
+    </button>
+    <div id="login-status" style="margin-top:16px; text-align:center; color:var(--text-secondary);"></div>
+  </div>
+
+  <!-- Main Admin Container -->
+  <div id="admin-container" class="admin-container" style="display:none;">
+    
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="logo-section">
+        <img src="logo.png" 
+             onerror="this.onerror=null;this.src='https://placehold.co/150x50/0078D4/FFFFFF?text=Vingi'" 
+             alt="Vingi Têxtil" 
+             class="logo" />
+        <h3>Painel Admin</h3>
+      </div>
+      
+      <nav>
+        <button class="nav-item active" data-view="queue">
+          <i class="fas fa-inbox"></i>
+          <span>Fila de Atendimento</span>
+          <span class="badge" id="queue-badge" style="display:none;">0</span>
+        </button>
         
-        <div class="modal-detail-fixed-bar">
-            <h3 style="font-size: 24px; margin-bottom: 15px;">Detalhes da Conversa (<span id="detail-id"></span>)</h3>
-            <div class="detail-actions" style="display: flex; gap: 15px;">
-                <button id="btn-conv-back" class="action-btn print" style="font-size: 16px; background: #9ca3af;"><i class="fas fa-arrow-left"></i> Voltar para a Lista</button>
-                <button id="btn-print-conv" class="action-btn print" style="font-size: 16px;"><i class="fas fa-print"></i> Imprimir / Salvar PDF</button>
-                <button id="btn-delete-conv-detail" class="action-btn delete" style="font-size: 16px;"><i class="fas fa-trash-alt"></i> Deletar Conversa</button>
-            </div>
+        <button class="nav-item" data-view="active">
+          <i class="fas fa-comments"></i>
+          <span>Meus Atendimentos</span>
+          <span class="badge" id="active-badge" style="display:none; background:var(--color-warning);">0</span>
+        </button>
+        
+        <button class="nav-item" data-view="history">
+          <i class="fas fa-history"></i>
+          <span>Histórico</span>
+        </button>
+        
+        <button class="nav-item" data-view="config">
+          <i class="fas fa-cog"></i>
+          <span>Configurações</span>
+        </button>
+      </nav>
+      
+      <div style="margin-top:auto; padding-top:20px; border-top:1px solid var(--border-color);">
+        <div class="status-indicator" id="agent-status">
+          <span class="dot"></span>
+          <span>Online</span>
+        </div>
+        <button class="nav-item" id="logout-btn" style="margin-top:12px;">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Header -->
+    <header class="admin-header">
+      <h1 id="view-title">Fila de Atendimento</h1>
+      <div class="header-actions">
+        <button class="btn btn-secondary" id="refresh-btn">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="admin-main" id="main-content">
+      
+      <!-- QUEUE VIEW -->
+      <div id="queue-view" class="view-content">
+        <div class="queue-header">
+          <h2>Aguardando Atendimento</h2>
+          <div class="queue-filters" id="queue-filters">
+            <button class="filter-chip active" data-filter="all">Todos</button>
+            <button class="filter-chip" data-filter="ATENDIMENTO">Atendimento</button>
+            <button class="filter-chip" data-filter="AMOSTRAS">Amostras</button>
+            <button class="filter-chip" data-filter="ESTAMPAS">Estampas</button>
+          </div>
         </div>
         
-        <div id="note-area-detail"></div>
+        <div class="queue-list" id="queue-list">
+          <!-- Items serão inseridos via JS -->
+        </div>
         
-        <h4 style="margin-top: 30px; font-size: 20px;"><i class="fas fa-history"></i> Histórico do Chat</h4>
-        <div id="detail-messages" class="messages" style="max-height: 400px; min-height: 150px; background: #0d1117; border: 1px solid #30363d; padding: 15px; border-radius: 12px;"></div>
+        <div class="empty-state" id="queue-empty" style="display:none;">
+          <i class="fas fa-inbox"></i>
+          <h3>Nenhum atendimento na fila</h3>
+          <p>Quando um cliente solicitar atendimento humano, aparecerá aqui.</p>
+        </div>
+      </div>
+      
+      <!-- ACTIVE CHATS VIEW -->
+      <div id="active-view" class="view-content" style="display:none;">
+        <div class="queue-header">
+          <h2>Meus Atendimentos Ativos</h2>
+        </div>
         
-        <h4 style="margin-top: 30px; font-size: 20px;"><i class="fas fa-paperclip"></i> Anexos Desta Conversa (Currículos e Documentos)</h4>
-        <ul id="detail-uploads" style="padding-left: 0; list-style: none;"></ul>
-    </div>
-  </div>
-
-  <div id="doc-modal" class="modal">
-    <span class="modal-close">&times;</span>
-    <div class="modal-content">
-        <h3 style="margin-bottom: 20px;">Visualização de Anexo</h3>
-        <div id="modal-viewer">
+        <div class="queue-list" id="active-list">
+          <!-- Items serão inseridos via JS -->
+        </div>
+        
+        <div class="empty-state" id="active-empty" style="display:none;">
+          <i class="fas fa-comments"></i>
+          <h3>Nenhum atendimento ativo</h3>
+          <p>Assuma um atendimento da fila para começar a conversar.</p>
+        </div>
+      </div>
+      
+      <!-- CHAT VIEW -->
+      <div id="chat-view" class="view-content chat-view" style="display:none;">
+        <div class="chat-view-header">
+          <div class="chat-view-client-info">
+            <div class="client-avatar" id="chat-avatar">?</div>
+            <div class="client-details">
+              <h3 id="chat-client-name">Cliente</h3>
+              <div class="contact-info">
+                <span id="chat-client-contact"></span>
+              </div>
             </div>
-        <div id="modal-actions">
+          </div>
+          <div class="chat-view-actions">
+            <button class="btn btn-secondary" id="btn-back-to-queue">
+              <i class="fas fa-arrow-left"></i> Voltar
+            </button>
+            <button class="btn btn-secondary" id="btn-on-hold">
+              <i class="fas fa-pause"></i> Pausar
+            </button>
+            <button class="btn btn-success" id="btn-resolve">
+              <i class="fas fa-check"></i> Finalizar
+            </button>
+          </div>
+        </div>
+        
+        <div class="chat-view-messages" id="chat-messages">
+          <!-- Mensagens serão inseridas via JS -->
+        </div>
+        
+        <div class="chat-view-composer">
+          <div class="composer">
+            <textarea id="agent-message-input" placeholder="Digite sua mensagem..." rows="2"></textarea>
+            <button class="btn btn-primary" id="agent-send-btn">
+              <i class="fas fa-paper-plane"></i>
+              Enviar
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- HISTORY VIEW -->
+      <div id="history-view" class="view-content" style="display:none;">
+        <div class="queue-header">
+          <h2>Histórico de Conversas</h2>
+        </div>
+        
+        <div class="queue-list" id="history-list">
+          <!-- Items serão inseridos via JS -->
+        </div>
+      </div>
+      
+      <!-- CONFIG VIEW -->
+      <div id="config-view" class="view-content" style="display:none;">
+        <div class="config-section">
+          <h3>Configurações de Equipe</h3>
+          
+          <div class="team-list" id="team-list">
+            <div class="team-item">
+              <div class="team-item-icon">
+                <i class="fas fa-headset"></i>
+              </div>
+              <div class="team-item-info">
+                <h4>Atendimento Geral</h4>
+                <p>Responsável por dúvidas e suporte geral</p>
+              </div>
+              <div class="team-item-actions">
+                <button class="btn btn-secondary">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </div>
             </div>
-    </div>
+            
+            <div class="team-item">
+              <div class="team-item-icon">
+                <i class="fas fa-box"></i>
+              </div>
+              <div class="team-item-info">
+                <h4>Amostras & Cotações</h4>
+                <p>Responsável por pedidos de amostras e orçamentos</p>
+              </div>
+              <div class="team-item-actions">
+                <button class="btn btn-secondary">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="team-item">
+              <div class="team-item-icon">
+                <i class="fas fa-palette"></i>
+              </div>
+              <div class="team-item-info">
+                <h4>Desenvolvimento & Estampas</h4>
+                <p>Responsável por desenvolvimento de produtos</p>
+              </div>
+              <div class="team-item-actions">
+                <button class="btn btn-secondary">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="config-section">
+          <h3>Notificações</h3>
+          
+          <div class="config-field">
+            <label>
+              <input type="checkbox" id="config-notify-sound" checked />
+              Som de notificação para novos atendimentos
+            </label>
+          </div>
+          
+          <div class="config-field">
+            <label>
+              <input type="checkbox" id="config-notify-browser" checked />
+              Notificações do navegador
+            </label>
+          </div>
+          
+          <div class="config-field">
+            <label>
+              <input type="checkbox" id="config-blink-title" checked />
+              Piscar título da aba
+            </label>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary" id="save-config-btn">
+          <i class="fas fa-save"></i>
+          Salvar Configurações
+        </button>
+      </div>
+      
+    </main>
+    
   </div>
-
-
-  <script src="admin.js"></script>
+  
+  <!-- Notification Toast -->
+  <div id="notification-toast" style="display:none;"></div>
+  
+  <script src="admin-modern.js"></script>
 </body>
 </html>
