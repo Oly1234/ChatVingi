@@ -1,1 +1,0 @@
-STORAGE_BUCKET=agenda-44f53.firebasestorage.app
