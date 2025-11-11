@@ -1,0 +1,559 @@
+/* style.css */
+*{box-sizing:border-box}
+/* Fonte mais comum em apps (Inter, Roboto, sans-serif) */
+body{margin:0;background:#0d1117;font-family:'Inter', 'Roboto', system-ui,-apple-system,Segoe UI,sans-serif;color:#e6edf3; overflow-x: hidden;}
+.app{
+    /* Em desktop, usa max-width grande e é centralizado */
+    max-width: 1200px; 
+    width: 90%; 
+    margin:30px auto;
+    padding:0 20px;
+    transition: width 0.3s ease;
+} 
+/* Alinhamento central para o topo e chat */
+.hero{padding:15px; border-radius:15px; text-align:center; position: relative;}
+.hero-dark{background:#0b141a;border:2px solid #1f2937} 
+.logo{height:35px; display:block;margin:0 auto 5px} 
+h1{font-size:28px; margin:5px 0 0} 
+.subtitle{opacity:.9;margin:5px 0 0; font-size: 14px;} 
+.chat{
+    background:#0b1220;
+    border:2px solid #111827;
+    border-radius:24px;
+    padding:20px 20px 100px 20px; /* Padding extra na parte inferior para o composer fixo */
+    margin-top:20px;
+    margin-bottom: 20px; 
+    box-shadow:0 15px 40px rgba(0,0,0,.4);
+    position: relative; 
+}
+
+/* Container de Mensagens - Altura Ajustada */
+.messages{
+    height: auto; 
+    max-height: 60vh; /* Aumenta a altura máxima para aproveitar o espaço */
+    min-height: 50px; 
+    overflow-y: auto;
+    display:flex;
+    flex-direction:column;
+    gap:15px; 
+    padding:10px
+} 
+
+/* COMPOSER FIXO NA PARTE INFERIOR */
+.chat-footer {
+    position: fixed;
+    bottom: 0;
+    left: 50%; /* Centraliza */
+    transform: translateX(-50%);
+    width: 100%;
+    /* Ajusta max-width para corresponder à largura do .app */
+    max-width: 1200px; 
+    padding: 10px 20px 20px 20px; 
+    background: #0b141a; 
+    z-index: 50; 
+    box-shadow: 0 -5px 15px rgba(0,0,0,0.5); 
+}
+
+/* Centraliza o footer para corresponder à largura do .app em desktop */
+@media (min-width: 768px) {
+    .chat-footer {
+        width: calc(90% - 40px); /* Ajusta a largura com base no 90% do .app */
+    }
+}
+@media (max-width: 767px) {
+    .chat-footer {
+        max-width: 100%; 
+        left: 0;
+        transform: none;
+        width: 100%;
+    }
+}
+
+/* Composer: exibe os controles de voz, texto e envio em linha */
+.chat-footer .composer {
+    margin: 0 auto;
+    background: #0b141a;
+    padding: 5px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Ajuste do campo de texto dentro do composer */
+.chat-footer .composer input#text {
+    flex: 1;
+    margin: 0 4px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #1f2937;
+    background: #0d1b2a;
+    color: #e6edf3;
+    font-size: 16px;
+}
+
+/* Estilo para o botão de envio */
+.chat-footer .composer button#send {
+    background: #1f6feb;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    min-width: 90px;
+}
+.chat-footer .composer button#send:hover {
+    background: #1557c1;
+}
+
+/* Botão de áudio: circular, com ícone de microfone */
+#audio-btn {
+    background: #30363d;
+    color: #62cdff;
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+/* Estado ativo (gravando) altera a cor do botão de áudio */
+#audio-btn.recording {
+    background: #9d174d;
+    color: #fff;
+}
+
+/* Ajustes responsivos do composer em telas pequenas */
+@media (max-width: 540px) {
+    .chat-footer .composer {
+        gap: 6px;
+    }
+    #audio-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    .chat-footer .composer button#send {
+        min-width: 80px;
+        padding: 8px 14px;
+        font-size: 14px;
+    }
+    .chat-footer .composer input#text {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+}
+
+
+/* Ajuste de media query para mobile: Ocupa mais espaço vertical */
+@media (max-width: 540px) { 
+    .app {
+        margin: 0; 
+        padding: 0 10px; 
+    }
+    .hero {
+        border-radius: 0; 
+        margin-bottom: 0; 
+        padding-bottom: 15px; /* Reduzido */
+    }
+    .chat {
+        border-radius: 0;
+        margin-top: 0;
+        padding: 20px 10px 100px 10px; 
+        border-left: none;
+        border-right: none;
+    }
+    .chat-footer {
+        padding: 10px 10px 15px 10px; 
+    }
+    .messages {
+        max-height: calc(100vh - 200px); /* Garante que caiba na tela */
+    }
+}
+ 
+/* Botão Flutuante de Opções (Removido) */
+#floating-chips-btn {
+    display: none !important;
+}
+
+/* Área de Chips (Visível por Padrão no Início) */
+.chips{
+    display: flex; 
+    position: relative;
+    z-index: 2; 
+    padding: 0;
+    margin: 20px 0;
+    flex-direction: column;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+.chips.active {
+    display: flex; 
+}
+
+.chip-button-container {
+    padding-bottom: 5px;
+}
+
+/* Campos de Input do Admin - Ajuste de Largura */
+.dept-item {
+    display: grid;
+    /* CRÍTICO: Ajuste das colunas para melhor espaçamento dos campos do Admin */
+    grid-template-columns: minmax(100px, 2fr) minmax(150px, 4fr) minmax(150px, 3fr) 50px; 
+    gap: 20px; 
+    align-items: top; 
+    padding: 15px 0;
+    border-bottom: 1px solid #1f2937;
+}
+.dept-item input, .card textarea, .dept-item textarea { 
+    width: 100%; 
+    min-height: 40px;
+    resize: vertical; 
+    box-sizing: border-box;
+    /* CRÍTICO: Garante que o textarea do admin fique bem espaçado */
+    white-space: pre-wrap;
+}
+.card textarea {
+    min-height: 100px;
+}
+
+/*
+  Estilo padrão para botões dentro de cartões (admin). Evita que apareçam com
+  fundo branco e texto preto. Botões primários usam a cor azul padrão; botões
+  de alerta podem definir sua própria cor via estilo inline.
+*/
+.card button {
+    background: #1f6feb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.card button:hover {
+    background: #1557c1;
+}
+.card button:disabled {
+    background: #2f3c59;
+    color: #777;
+    cursor: not-allowed;
+}
+
+/* CRÍTICO: Layout da Tabela de Admin para evitar vazamento */
+#conv-data-table {
+    width: 100%;
+    table-layout: fixed; 
+}
+
+/* CRÍTICO: Ajuste das larguras das colunas para caberem os botões */
+#conv-data-table th:nth-child(1), #conv-data-table td:nth-child(1) { width: 10%; } /* Data */
+#conv-data-table th:nth-child(2), #conv-data-table td:nth-child(2) { width: 13%; } /* Categoria (Reduzido) */
+#conv-data-table th:nth-child(3), #conv-data-table td:nth-child(3) { width: 18%; } /* Contato (Aumentado para quebrar o número) */
+#conv-data-table th:nth-child(4), #conv-data-table td:nth-child(4) { 
+    width: 39%; /* Reduzido para dar mais espaço às Ações */
+    white-space: normal; 
+    word-break: break-word;
+} /* Resumo IA */
+#conv-data-table th:nth-child(5), #conv-data-table td:nth-child(5) { 
+    width: 24%; /* Aumenta a largura para acomodar todos os botões em linha */
+    padding: 8px 4px;
+    text-align: center;
+} /* Ação */
+
+#conv-data-table td:nth-child(3) {
+    white-space: normal; /* Permite a quebra de linha no Contato */
+    word-break: break-word;
+}
+
+#conv-data-table td:nth-child(5) {
+    /* Ajusta a célula de ações para exibir todos os botões lado a lado em telas grandes */
+    display: flex;
+    flex-wrap: nowrap; /* Impede quebra de linha em desktop */
+    gap: 5px; /* Espaçamento uniforme */
+    align-items: center;
+    justify-content: flex-start;
+    padding: 5px;
+    min-width: 150px; /* Garante largura mínima para comportar os ícones */
+}
+#conv-data-table td:nth-child(5) .action-btn,
+#conv-data-table td:nth-child(5) a {
+    /* Ajusta tamanho mínimo e padding dos botões para caber melhor na célula */
+    min-width: 28px;
+    padding: 6px;
+}
+
+/* Indicador de anexos na lista de conversas (clip + número) */
+.attachments-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    color: #62cdff;
+    font-size: 14px;
+}
+.attachments-indicator .count {
+    font-size: 12px;
+    color: #9fbad1;
+}
+
+/* Ajuste global para botões de ação: ícones maiores e melhor espaçamento */
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 16px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: #e6edf3;
+    /* Define cor de fundo padrão para botões de ação. Os estilos inline podem
+       sobrescrever esta cor para botões específicos (WhatsApp, e‑mail, deletar etc.) */
+    background: #30363d;
+}
+.action-btn i {
+    font-size: 16px;
+}
+
+
+/* Força wrap no label do cabeçalho */
+.dept-header > div {
+    white-space: normal;
+}
+/* Garante que o input dentro do dept-item use o estilo do grid */
+.dept-item input {
+    font-size: 16px !important; 
+    padding: 10px !important;
+}
+
+/* Modal de Conversa Detalhada (UX Melhorada) */
+#conv-detail-modal .modal-content {
+    max-width: 90%;
+    margin: 30px auto;
+}
+#detail-messages {
+    max-height: 400px !important; 
+}
+
+/* Mobile adjustments for department list */
+@media (max-width: 600px) {
+    .dept-item {
+        grid-template-columns: 1fr; 
+        gap: 5px;
+    }
+    .dept-header {
+        display: none; 
+    }
+    .dept-item input, .dept-item textarea {
+        width: 100%;
+    }
+    .dept-item > div:last-child {
+        text-align: right;
+    }
+    /* Ajuste para botões de ação na tabela mobile */
+    #conv-data-table {
+        table-layout: auto; /* Desabilita fixo para auto-ajuste no mobile */
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    #conv-data-table th, #conv-data-table td {
+        padding: 8px;
+        font-size: 12px;
+    }
+    #conv-data-table td:nth-child(5) {
+        flex-wrap: nowrap;
+        flex-direction: row; 
+        gap: 5px; 
+        min-width: 150px;
+        justify-content: flex-start;
+    }
+    #conv-data-table th:nth-child(3), #conv-data-table td:nth-child(3) {
+        min-width: 150px;
+    }
+    #conv-data-table th:nth-child(4), #conv-data-table td:nth-child(4) {
+        white-space: nowrap;
+    }
+}
+
+/* Estilos de chip para o Admin */
+.filter-chips .chip-button {
+    white-space: nowrap;
+}
+
+/* Restante dos estilos (copiado do original para manter a integridade) */
+.msg{max-width:85%;padding:14px 18px;border-radius:18px;font-size:16px;line-height:1.4} 
+.user{align-self:flex-end;background:#1f6feb;color:#fff;border-bottom-right-radius:8px}
+.bot{align-self:flex-start;background:#161b22;color:#e6edf3;border-bottom-left-radius:8px}
+.system{align-self:center;background:#22272e;color:#9fbad1;text-align:center;max-width:90%; padding: 12px; border-radius: 10px; font-size: 16px;} 
+.composer{display:flex;gap:10px;margin-top:15px}
+/* Estilo para o botão Enviar e o input de texto */
+.composer button{background:#25d366;color:#0b141a;border:none;border-radius:14px;padding:12px 18px;font-weight:700;cursor:pointer;transition:background-color .2s; font-size: 16px;} 
+.composer input{flex:1;background:#0d1117;border:2px solid #30363d;color:#e6edf3;border-radius:14px;padding:12px 18px;font-size:16px} 
+.composer button:disabled{background:#1f2937;cursor:not-allowed}
+
+.chip-button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+    width: 100%;
+    margin-top: 5px; 
+}
+.chip-button {
+    background: #1f6feb;
+    color: white;
+    border: none;
+    border-radius: 8px; 
+    padding: 10px 15px; 
+    font-size: 16px; 
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(31, 111, 235, 0.3); 
+    transition: all 0.2s ease-in-out;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px; 
+}
+.chip-button:hover {
+    background: #3c82f6;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 10px rgba(31, 111, 235, 0.4);
+}
+
+.msg#thinking-msg {
+    align-self: flex-start;
+    background: #161b22;
+    padding: 16px 20px 16px 20px;
+    font-size: 16px;
+}
+.card {
+  transition: all 0.3s ease;
+}
+.data-table th, .data-table td {
+    /* Removido white-space: nowrap; para permitir quebra de linha em colunas específicas */
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.data-table tr:hover {
+  background: #161b22; 
+  cursor: pointer;
+}
+.remove-btn {
+    font-size: 14px !important; 
+    line-height: 1 !important;
+    padding: 8px 10px !important;
+    background: #991b1b !important;
+    border-radius: 6px !important;
+    color: white !important;
+    border: none !important;
+    cursor: pointer !important;
+}
+#conv-filters {
+    display: flex;
+    flex-direction: column; 
+    align-items: flex-start;
+    gap: 10px;
+}
+.filter-chips {
+    gap: 10px;
+    display: flex; 
+    flex-wrap: wrap;
+}
+#delete-all-convs-btn {
+    margin-bottom: 25px; 
+}
+
+/* Estilos do Modal Padrão */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.8);
+}
+.modal-content {
+    background-color: #0b141a;
+    margin: 5% auto; 
+    padding: 30px;
+    border: 1px solid #1f2937;
+    width: 90%; 
+    max-width: 1000px;
+    border-radius: 15px;
+    position: relative;
+}
+
+/* Ajusta o modal para telas menores, ocupando quase toda a largura e reduzindo margens */
+@media (max-width: 600px) {
+    .modal-content {
+        width: 95%;
+        max-width: 95%;
+        margin: 8% auto;
+        padding: 20px;
+    }
+    .modal-close {
+        font-size: 32px;
+        right: 20px;
+        top: 8px;
+    }
+}
+.modal-close {
+    color: #aaa;
+    float: right;
+    font-size: 38px;
+    font-weight: bold;
+    position: absolute;
+    top: 10px;
+    right: 30px;
+}
+.modal-close:hover,
+.modal-close:focus {
+    color: #e6edf3;
+    text-decoration: none;
+    cursor: pointer;
+}
+#modal-viewer {
+    height: 60vh;
+    border: 1px solid #30363d;
+    background: #0d1117;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+#modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 10px;
+}
+.doc-preview-unavailable {
+    text-align: center;
+    font-size: 18px;
+    color: #9fbad1;
+}
+.status-chip {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 14px !important;
+    margin-left: 10px;
+}
+.status-chip.new { background-color: #f59e0b; color: #161b22; }
+.status-chip.contact { background-color: #3b82f6; color: white; }
+.status-chip.future { background-color: #6366f1; color: white; }
+.status-chip.discard { background-color: #9ca3af; color: #161b22; }
