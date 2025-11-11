@@ -191,6 +191,37 @@ async function notifyNewAttachment(category, fileName, userName) {
   }
   loadPushSubscriptions();
 }
+
+// ========== NOTIFY ADMINS (HANDOFF) ==========
+async function notifyAdmins(sessionId, category, clientName) {
+  if (pushSubscriptions.length === 0 || !configCache.vapidPublicKey) {
+    console.log('Notificação admin desabilitada (sem subscriptions).');
+    return;
+  }
+  
+  const payload = JSON.stringify({
+    title: `Novo Atendimento - ${category}`,
+    body: `${clientName} solicitou atendimento humano.`,
+    url: '/admin.html?view=queue',
+    tag: `handoff-${sessionId}`
+  });
+  
+  for (const subscription of pushSubscriptions) {
+    try {
+      await webpush.sendNotification(subscription, payload);
+    } catch (error) {
+      console.error('Push para admin falhou:', error);
+      if (error.statusCode === 410 && firestore) {
+        await firestore.collection('pushSubscriptions')
+          .doc(subscription.keys.auth)
+          .delete()
+          .catch(() => {});
+      }
+    }
+  }
+  loadPushSubscriptions();
+}
+
 loadPushSubscriptions();
 
 async function loadConfig() {
