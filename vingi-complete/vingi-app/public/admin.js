@@ -202,10 +202,10 @@ function openDocModal(up, sessionId) {
                         </div>
                     `;
                 }
-                modalViewer.innerHTML = html;
+                if (modalViewer) modalViewer.innerHTML = html;
             } catch (err) {
                 console.error('Erro ao carregar anexo', err);
-                modalViewer.innerHTML = `<p class="doc-preview-unavailable">Erro ao carregar o anexo.</p>`;
+                if (modalViewer) modalViewer.innerHTML = `<p class="doc-preview-unavailable">Erro ao carregar o anexo.</p>`;
             }
         };
         loadAttachment();
