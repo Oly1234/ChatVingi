@@ -1,0 +1,17 @@
+[
+  {
+    "origin": [
+      "https://agenda-44f53.web.app",
+      "https://agenda-44f53.firebaseapp.com"
+    ],
+    "method": ["GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS"],
+    "responseHeader": [
+      "Content-Type",
+      "Content-Disposition",
+      "x-goog-meta-custom",
+      "x-goog-acl",
+      "x-goog-expires"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]
