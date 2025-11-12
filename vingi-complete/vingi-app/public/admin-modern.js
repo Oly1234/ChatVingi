@@ -176,6 +176,9 @@ function showAdminDashboard() {
   // Start polling
   startPolling();
   loadQueue();
+  
+  // Load config quando entrar no admin
+  loadConfig();
 }
 
 if ($('#btn-login')) {
