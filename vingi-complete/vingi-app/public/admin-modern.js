@@ -899,7 +899,7 @@ window.loadConfig = async function loadConfig() {
   }
 }
 
-async function saveWhatsAppConfig() {
+window.saveWhatsAppConfig = async function saveWhatsAppConfig() {
   if (!adminPass) return;
   
   const whatsapp = {
