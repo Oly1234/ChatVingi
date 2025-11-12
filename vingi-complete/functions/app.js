@@ -2144,8 +2144,141 @@ app.post('/api/chat/status', requireAdmin, async (req, res) => {
 
 
 
-// Outras rotas omitidas pela extensão do exemplo. As rotas adicionais (e.g. deletar anexo,
-// deletar conversa) devem ser definidas aqui de forma semelhante às existentes no
-// arquivo raiz, usando Express.
+// ========== ADMIN CONFIG ROUTES ==========
+
+/**
+ * GET /api/admin/config
+ * Retorna configurações do sistema (WhatsApp, mensagens, etc)
+ */
+app.get('/api/admin/config', requireAdmin, async (req, res) => {
+  if (!firestore) {
+    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
+  }
+  
+  try {
+    const configDoc = await firestore.collection('settings').doc('whatsapp').get();
+    
+    if (!configDoc.exists) {
+      // Retornar config padrão
+      return res.json({
+        whatsapp: {
+          AMOSTRAS: '',
+          ESTAMPAS: '',
+          ATENDIMENTO: '',
+          OUTROS: '',
+          default: ''
+        },
+        whatsappMessages: {
+          AMOSTRAS: 'Olá! Vim do chat online da Vingi. Gostaria de solicitar amostras/cotação.',
+          ESTAMPAS: 'Olá! Vim do chat online da Vingi. Preciso falar sobre desenvolvimento/estampas.',
+          ATENDIMENTO: 'Olá! Vim do chat online da Vingi. Preciso de atendimento.',
+          OUTROS: 'Olá! Vim do chat online da Vingi. Tenho uma solicitação.'
+        }
+      });
+    }
+    
+    res.json(configDoc.data());
+    
+  } catch (e) {
+    console.error('Get config error:', e);
+    res.status(500).json({ ok: false, error: 'Erro ao carregar configurações' });
+  }
+});
+
+/**
+ * POST /api/admin/config/whatsapp
+ * Salva configurações de números WhatsApp
+ */
+app.post('/api/admin/config/whatsapp', requireAdmin, async (req, res) => {
+  const { whatsapp } = req.body || {};
+  
+  if (!whatsapp) {
+    return res.status(400).json({ ok: false, error: 'whatsapp obrigatório' });
+  }
+  
+  if (!firestore) {
+    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
+  }
+  
+  try {
+    await firestore.collection('settings').doc('whatsapp').set({
+      whatsapp,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedBy: 'admin'
+    }, { merge: true });
+    
+    // Atualizar cache em memória
+    configCache.contacts.whatsapp = whatsapp;
+    
+    res.json({ ok: true, message: 'Configurações WhatsApp salvas' });
+    
+  } catch (e) {
+    console.error('Save WhatsApp config error:', e);
+    res.status(500).json({ ok: false, error: 'Erro ao salvar' });
+  }
+});
+
+/**
+ * POST /api/admin/config/messages
+ * Salva mensagens personalizadas WhatsApp
+ */
+app.post('/api/admin/config/messages', requireAdmin, async (req, res) => {
+  const { whatsappMessages } = req.body || {};
+  
+  if (!whatsappMessages) {
+    return res.status(400).json({ ok: false, error: 'whatsappMessages obrigatório' });
+  }
+  
+  if (!firestore) {
+    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
+  }
+  
+  try {
+    await firestore.collection('settings').doc('whatsapp').set({
+      whatsappMessages,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedBy: 'admin'
+    }, { merge: true });
+    
+    // Atualizar cache em memória
+    if (!configCache.ui) configCache.ui = {};
+    configCache.ui.whatsappMessages = whatsappMessages;
+    
+    res.json({ ok: true, message: 'Mensagens salvas' });
+    
+  } catch (e) {
+    console.error('Save messages error:', e);
+    res.status(500).json({ ok: false, error: 'Erro ao salvar' });
+  }
+});
+
+// Carregar configurações do Firestore ao iniciar
+async function loadConfigFromFirestore() {
+  if (!firestore) return;
+  
+  try {
+    const configDoc = await firestore.collection('settings').doc('whatsapp').get();
+    
+    if (configDoc.exists) {
+      const data = configDoc.data();
+      
+      if (data.whatsapp) {
+        configCache.contacts.whatsapp = data.whatsapp;
+      }
+      
+      if (data.whatsappMessages) {
+        if (!configCache.ui) configCache.ui = {};
+        configCache.ui.whatsappMessages = data.whatsappMessages;
+      }
+      
+      console.log('[Config] Configurações carregadas do Firestore');
+    }
+  } catch (e) {
+    console.error('[Config] Erro ao carregar:', e);
+  }
+}
+
+// Carregar config ao iniciar
+loadConfigFromFirestore();
 
 module.exports = app;
