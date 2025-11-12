@@ -155,8 +155,8 @@ window.deleteAttachment = async function(sessionId, attachmentId) {
 function openDocModal(up, sessionId) {
     if (!docModal) return;
     docModal.style.display = 'block';
-    modalViewer.innerHTML = '<p class="doc-preview-unavailable">Carregando visualizador...</p>';
-    modalActions.innerHTML = '';
+    if (modalViewer) modalViewer.innerHTML = '<p class="doc-preview-unavailable">Carregando visualizador...</p>';
+    if (modalActions) modalActions.innerHTML = '';
 
     try {
         const isImage = up.mimeType && up.mimeType.startsWith('image/');
