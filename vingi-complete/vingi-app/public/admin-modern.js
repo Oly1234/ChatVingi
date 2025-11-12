@@ -941,7 +941,7 @@ window.saveWhatsAppConfig = async function saveWhatsAppConfig() {
     console.error('Save WhatsApp error:', e);
     showNotification('Erro', 'Falha ao salvar configurações', 'danger');
   }
-}
+};
 
 window.saveMessagesConfig = async function saveMessagesConfig() {
   if (!adminPass) return;
