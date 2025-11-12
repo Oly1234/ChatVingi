@@ -1041,6 +1041,18 @@ document.addEventListener('DOMContentLoaded', () => {
       config = JSON.parse(savedConfig);
     } catch (e) {}
   }
+  
+  // Event listeners para configurações
+  const btnSaveWhatsApp = $('#btn-save-whatsapp');
+  const btnSaveMessages = $('#btn-save-messages');
+  
+  if (btnSaveWhatsApp) {
+    btnSaveWhatsApp.addEventListener('click', saveWhatsAppConfig);
+  }
+  
+  if (btnSaveMessages) {
+    btnSaveMessages.addEventListener('click', saveMessagesConfig);
+  }
 });
 
 // Global functions
