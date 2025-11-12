@@ -253,7 +253,7 @@ function openDocModal(up, sessionId) {
 
 function showAdminContent() {
     $('#login-area').style.display = 'none'; 
-    $('#data-area').style.display = 'block'; 
+    $('#admin-container').style.display = 'block'; 
     loadConfig().then(()=>{
         setupCategoryFilters();
         showTab('config');
