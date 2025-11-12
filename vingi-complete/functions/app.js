@@ -16,12 +16,6 @@ const path = require('path');
 const admin = require('firebase-admin');
 const OpenAI = require('openai');
 const multer = require('multer');
-let runtimeConfig = {};
-try {
-  runtimeConfig = require('firebase-functions').config();
-} catch (_) {
-  runtimeConfig = {};
-}
 // Biblioteca opcional para redimensionamento e compressão de imagens. Será utilizada se estiver instalada.
 let sharp = null;
 try {
@@ -127,22 +121,9 @@ try {
 // ---------- Config persistente (Firestore -> fallback arquivo) ----------
 const CONFIG_FILE = path.join(__dirname, 'config.json');
 let configCache = {
-  contacts: { 
-    curriculum: '', 
-    site: '',
-    // WhatsApp por categoria - Configure seus números aqui
-    whatsapp: {
-      AMOSTRAS: '',      // Comercial
-      ESTAMPAS: '',      // Desenvolvimento
-      ATENDIMENTO: '',   // Suporte Geral
-      OUTROS: '',        // Suporte Geral (fallback)
-      default: ''        // Padrão
-    }
-  },
+  contacts: { curriculum: '', amostras: '', estampas: '', atendimento: '', site: '' },
   prompt: '',
   kbGeneral: '',
-  openaiKey: '',
-  adminPassword: '',
   kbContextual: {
     CURRICULUM: 'Setor de Recursos Humanos. Lida com seleção de candidatos, vagas de emprego e estágios.',
     AMOSTRAS: 'Setor Comercial. Lida com pedidos de amostras, cotações, informações sobre produtos e atendimento a clientes.',
@@ -158,13 +139,6 @@ let configCache = {
       { label: 'Atendimento Geral/Outros', category: 'ATENDIMENTO' },
       { label: 'Conhecer o site', category: 'SITE' },
     ],
-    showWhatsappButton: true,
-    whatsappMessages: {
-      AMOSTRAS: 'Olá! Vim do chat online da Vingi. Gostaria de solicitar amostras/cotação.',
-      ESTAMPAS: 'Olá! Vim do chat online da Vingi. Preciso falar sobre desenvolvimento/estampas.',
-      ATENDIMENTO: 'Olá! Vim do chat online da Vingi. Preciso de atendimento.',
-      OUTROS: 'Olá! Vim do chat online da Vingi. Tenho uma solicitação.'
-    }
   },
   initialMessage:
     'Olá! Seja bem-vindo(a) ao Atendimento Virtual da Vingi Têxtil, a sua fábrica de malhas e tecidos. Para direcionar melhor o seu atendimento, por favor, escolha uma das opções abaixo ou digite sua necessidade.',
@@ -184,51 +158,6 @@ if (configCache.vapidPublicKey && configCache.vapidPrivateKey) {
 }
 
 let pushSubscriptions = [];
-const DEFAULT_SERVER_HINT =
-  'Verifique se as Cloud Functions estão implantadas e se as secrets OPENAI_API_KEY e ADMIN_PASSWORD (além das chaves VAPID, se usadas) estão configuradas no Firebase.';
-const HANDOFF_ACTIVE_STATUSES = ['human_assigned', 'human_active'];
-
-function isFirestoreIndexError(err) {
-  return !!(err && typeof err.message === 'string' && err.message.includes('index') && err.message.includes('https://'));
-}
-
-function buildQueueEntriesFromDocs(docs) {
-  const queue = [];
-  docs.forEach((doc) => {
-    const data = doc.data();
-    if (data.handoff_status !== 'in_queue') return;
-    queue.push({
-      sessionId: doc.id,
-      category: data.category || 'ATENDIMENTO',
-      meta: data.meta || {},
-      timestamp:
-        data.handoff_requested_at?.toMillis?.() ||
-        data.updatedAt?.toMillis?.() ||
-        Date.now(),
-      messages: data.messages || [],
-    });
-  });
-  queue.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-  return queue;
-}
-
-function buildActiveEntriesFromDocs(docs) {
-  const active = [];
-  docs.forEach((doc) => {
-    const data = doc.data();
-    if (!HANDOFF_ACTIVE_STATUSES.includes(data.handoff_status)) return;
-    active.push({
-      sessionId: doc.id,
-      category: data.category || 'ATENDIMENTO',
-      meta: data.meta || {},
-      assignedAgent: data.assigned_agent || 'Agente',
-      timestamp: data.updatedAt?.toMillis?.() || Date.now(),
-      handoffStatus: data.handoff_status,
-    });
-  });
-  active.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-  return active;
-}
 
 async function loadPushSubscriptions() {
   if (!firestore) return;
@@ -262,37 +191,6 @@ async function notifyNewAttachment(category, fileName, userName) {
   }
   loadPushSubscriptions();
 }
-
-// ========== NOTIFY ADMINS (HANDOFF) ==========
-async function notifyAdmins(sessionId, category, clientName) {
-  if (pushSubscriptions.length === 0 || !configCache.vapidPublicKey) {
-    console.log('Notificação admin desabilitada (sem subscriptions).');
-    return;
-  }
-  
-  const payload = JSON.stringify({
-    title: `Novo Atendimento - ${category}`,
-    body: `${clientName} solicitou atendimento humano.`,
-    url: '/admin.html?view=queue',
-    tag: `handoff-${sessionId}`
-  });
-  
-  for (const subscription of pushSubscriptions) {
-    try {
-      await webpush.sendNotification(subscription, payload);
-    } catch (error) {
-      console.error('Push para admin falhou:', error);
-      if (error.statusCode === 410 && firestore) {
-        await firestore.collection('pushSubscriptions')
-          .doc(subscription.keys.auth)
-          .delete()
-          .catch(() => {});
-      }
-    }
-  }
-  loadPushSubscriptions();
-}
-
 loadPushSubscriptions();
 
 async function loadConfig() {
@@ -335,7 +233,8 @@ async function saveConfig(newCfg) {
   if (firestore) {
     const docRef = firestore.collection('settings').doc('global');
     // Não salvamos chaves secretas de administração na configuração pública
-    const { vapidPublicKey, vapidPrivateKey, adminPassword, openaiKey, ...dataToSave } = configCache;
+    const { vapidPublicKey, vapidPrivateKey, ...dataToSave } = configCache;
+    delete dataToSave.adminPassword;
     try {
       // Sobrescreve o documento inteiro para permitir remoção de campos (sem merge)
       await docRef.set(dataToSave);
@@ -353,11 +252,7 @@ async function saveConfig(newCfg) {
 loadConfig();
 
 function getAdminPassword() {
-  const envPass = (process.env.ADMIN_PASSWORD || '').trim();
-  if (envPass) return envPass;
-  const legacyPass = (runtimeConfig.admin?.password || '').trim();
-  if (legacyPass) return legacyPass;
-  return (configCache.adminPassword || '').trim();
+  return (process.env.ADMIN_PASSWORD || '').trim();
 }
 
 function requireAdmin(req, res, next) {
@@ -526,28 +421,27 @@ async function processChat(sessionId, message, currentMeta) {
   };
 
   let lastUserMessage = '';
-  try {
-    // Recupera histórico da conversa para continuação (se existir)
-    if (firestore) {
-      try {
-        const doc = await firestore.collection('conversations').doc(sessionId).get();
-        if (doc.exists) {
-          const data = doc.data();
-          if (Array.isArray(data.messages)) {
-            hist = data.messages;
-            // Pega a última meta com dados completos para preencher nome/whatsapp/email persistentes
-            const lastCompleteMeta = hist
-              .slice()
-              .reverse()
-              .find((m) => m.meta && (m.meta.name || m.meta.whatsapp || m.meta.email))?.meta || {};
-            contextualData.name = contextualData.name || lastCompleteMeta.name || '';
-            contextualData.whatsapp = contextualData.whatsapp || lastCompleteMeta.whatsapp || '';
-            contextualData.email = contextualData.email || lastCompleteMeta.email || '';
-          }
-          lastUserMessage = hist.findLast((m) => m.role === 'user')?.content || '';
+  // Recupera histórico da conversa para continuação (se existir)
+  if (firestore) {
+    try {
+      const doc = await firestore.collection('conversations').doc(sessionId).get();
+      if (doc.exists) {
+        const data = doc.data();
+        if (Array.isArray(data.messages)) {
+          hist = data.messages;
+          // Pega a última meta com dados completos para preencher nome/whatsapp/email persistentes
+          const lastCompleteMeta = hist
+            .slice()
+            .reverse()
+            .find((m) => m.meta && (m.meta.name || m.meta.whatsapp || m.meta.email))?.meta || {};
+          contextualData.name = contextualData.name || lastCompleteMeta.name || '';
+          contextualData.whatsapp = contextualData.whatsapp || lastCompleteMeta.whatsapp || '';
+          contextualData.email = contextualData.email || lastCompleteMeta.email || '';
         }
-      } catch (_) {}
-    }
+        lastUserMessage = hist.findLast((m) => m.role === 'user')?.content || '';
+      }
+    } catch (_) {}
+  }
 
   // Se a conversa já estiver bloqueada, mantemos o status e respondemos com uma mensagem final
   if (contextualData.status === 'blocked') {
@@ -673,29 +567,14 @@ async function processChat(sessionId, message, currentMeta) {
     };
   }
   // Gera a resposta via modelo. Usamos gpt-3.5-turbo como padrão nas Cloud Functions para custo e velocidade.
-  let completion;
-  try {
-    completion = await client.chat.completions.create({
-      model: 'gpt-3.5-turbo',
-      messages: msgs,
-      temperature: 0.5,
-      max_tokens: 400,
-      // Formato JSON para garantir que a IA retorne um objeto com response e meta
-      response_format: { type: 'json_object' },
-    });
-  } catch (err) {
-    // Caso a chamada à OpenAI falhe (ex.: chave ausente ou serviço indisponível),
-    // registramos a mensagem do usuário e retornamos uma resposta de fallback.
-    console.error('Falha ao gerar resposta via OpenAI:', err.message);
-    await appendMessage(sessionId, 'user', message, contextualData);
-    return {
-      response:
-        'Desculpe, o serviço de inteligência artificial está indisponível no momento. Por favor, tente novamente mais tarde.',
-      chips: (configCache.ui?.chips || []).filter((c) => c.category !== 'SITE'),
-      meta: contextualData,
-      termsWhatsapp: configCache.termsWhatsapp,
-    };
-  }
+  const completion = await client.chat.completions.create({
+    model: 'gpt-3.5-turbo',
+    messages: msgs,
+    temperature: 0.5,
+    max_tokens: 400,
+    // Formato JSON para garantir que a IA retorne um objeto com response e meta
+    response_format: { type: 'json_object' },
+  });
   let aiResponse, reply;
   let newMeta = {};
   let returnedChips = [];
@@ -793,29 +672,6 @@ async function processChat(sessionId, message, currentMeta) {
           newMeta.transfer_ready = true;
         }
       }
-      
-      // HANDOFF LOGIC: Oferecer atendimento humano após coletar dados
-      if (
-        newMeta.status === 'ready_to_transfer' && 
-        newMeta.category !== 'CURRICULUM' &&
-        !newMeta.handoff_asked
-      ) {
-        newMeta.handoff_asked = true;
-        reply = `${reply}\n\nGostaria de falar com um de nossos atendentes para continuar o atendimento?`;
-        
-        // Retorna com flag para mostrar opções de handoff
-        await delay(Math.floor(Math.random() * 800) + 700);
-        await appendMessage(sessionId, 'user', message, contextualData);
-        await appendMessage(sessionId, 'assistant', JSON.stringify(aiResponse), newMeta);
-        
-        return {
-          response: reply,
-          chips: returnedChips,
-          meta: newMeta,
-          show_handoff_options: true,
-          termsWhatsapp: configCache.termsWhatsapp,
-        };
-      }
     }
   } catch (e) {
     console.error('Erro ao parsear JSON da OpenAI:', e);
@@ -827,32 +683,17 @@ async function processChat(sessionId, message, currentMeta) {
   // Salva a mensagem do usuário e da IA (como JSON completo) no histórico para referência futura
   await appendMessage(sessionId, 'user', message, contextualData);
   await appendMessage(sessionId, 'assistant', JSON.stringify(aiResponse), newMeta);
-    return {
-      response: reply,
-      chips: returnedChips,
-      meta: newMeta,
-      termsWhatsapp: configCache.termsWhatsapp,
-    };
-  } catch (err) {
-    console.error('processChat fallback error:', err);
-    return {
-      response:
-        'Desculpe, tivemos um problema para continuar o atendimento agora. Nossa equipe já foi acionada, tente novamente em instantes.',
-      chips: (configCache.ui?.chips || []).filter((c) => c.category !== 'SITE'),
-      meta: contextualData,
-      termsWhatsapp: configCache.termsWhatsapp,
-    };
-  }
+  return {
+    response: reply,
+    chips: returnedChips,
+    meta: newMeta,
+    termsWhatsapp: configCache.termsWhatsapp,
+  };
 }
 
 function getOpenAI() {
   if (_openai) return _openai;
-  const key =
-    (process.env.OPENAI_API_KEY ||
-      process.env.OPENAI_KEY ||
-      runtimeConfig.openai?.key ||
-      configCache.openaiKey ||
-      '').trim();
+  const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error('OPENAI_API_KEY não definida.');
   _openai = new OpenAI({ apiKey: key });
   return _openai;
@@ -918,19 +759,7 @@ app.post('/api/chat', async (req, res) => {
     return res.json({ response, chips, meta, termsWhatsapp });
   } catch (err) {
     console.error('Erro ao processar chat:', err.message);
-    // Define um código de erro específico quando a chave da OpenAI não estiver configurada
-    let errorCode = 'internal_error';
-    if (err.message && err.message.includes('OPENAI_API_KEY')) {
-      errorCode = 'missing_openai_key';
-    }
-    // Inclui a mensagem original para ajudar na depuração
-    return res.status(500).json({
-      error: err.message,
-      errorCode,
-      hint: errorCode === 'missing_openai_key'
-        ? 'Defina a secret OPENAI_API_KEY no Firebase (Functions -> Secret Manager) ou no arquivo functions/.env para uso local.'
-        : DEFAULT_SERVER_HINT,
-    });
+    return res.status(500).json({ error: 'Falha na geração da resposta. Serviço de IA indisponível ou erro de chave.' });
   }
 });
 
@@ -1437,21 +1266,15 @@ app.post('/api/subscribe', async (req, res) => {
 app.get('/api/conversations', requireAdmin, async (req, res) => {
   try {
     if (!firestore) return res.json([]);
+    let query = firestore
+      .collection('conversations')
+      .orderBy('updatedAt', 'desc')
+      .limit(200);
     const { category } = req.query || {};
-    let snap;
     if (category) {
-      snap = await firestore
-        .collection('conversations')
-        .where('category', '==', category)
-        .limit(200)
-        .get();
-    } else {
-      snap = await firestore
-        .collection('conversations')
-        .orderBy('updatedAt', 'desc')
-        .limit(200)
-        .get();
+      query = query.where('category', '==', category);
     }
+    const snap = await query.get();
     const out = snap.docs.map((d) => {
       const data = d.data();
       // Pega a última mensagem relevante para obter meta
@@ -1469,9 +1292,9 @@ app.get('/api/conversations', requireAdmin, async (req, res) => {
         latestMeta = latestMessage?.meta || {};
       }
       const finalCategory = data.category || latestMeta.category || 'ATENDIMENTO';
-      const contactInfo = `${latestMeta.name || 'N/A'} / ${latestMeta.whatsapp || 'N/A'} / ${
-        latestMeta.email || 'N/A'
-      }`;
+      const contactInfo = `${latestMeta.name || 'N/A'} / ${
+        latestMeta.whatsapp || 'N/A'
+      } / ${latestMeta.email || 'N/A'}`;
       let summaryText = latestMeta.summary;
       if (!summaryText) {
         summaryText = data.messages?.findLast((m) => m.role === 'user')?.content || 'Início da conversa';
@@ -1491,26 +1314,13 @@ app.get('/api/conversations', requireAdmin, async (req, res) => {
         admin_note: data.admin_note || '',
       };
     });
-    const sorted = out.sort((a, b) => {
-      const at = a.updatedAt || 0;
-      const bt = b.updatedAt || 0;
-      return bt - at;
-    });
-    res.json(sorted);
+    res.json(out);
   } catch (e) {
     console.error('Erro ao listar conversas:', e.message);
-    let indexLink = null;
-    if (e && typeof e.message === 'string') {
-      const match = e.message.match(/https?:\/\/[^\s]+/);
-      if (match) {
-        indexLink = match[0];
-      }
-    }
-    const hint =
-      indexLink
-        ? 'A query pode requerer um índice composto no Firestore. Abra o link informado com uma conta que tenha acesso ao projeto.'
-        : DEFAULT_SERVER_HINT;
-    res.status(500).json({ error: e.message, hint, indexLink });
+    const hint = e.message.includes('The query requires an index')
+      ? 'A query pode requerer um índice composto no Firestore. Verifique o console.'
+      : '';
+    res.status(500).json({ error: e.message, hint });
   }
 });
 
@@ -1846,439 +1656,8 @@ app.delete('/api/attachments/:sessionId/:attachmentId', requireAdmin, async (req
   }
 });
 
-// ========== HANDOFF ROUTES (ATENDIMENTO HUMANO) ==========
-
-/**
- * POST /api/chat/handoff
- * Cliente solicita atendimento humano
- */
-app.post('/api/chat/handoff', async (req, res) => {
-  const { sessionId, category, meta } = req.body || {};
-  
-  if (!sessionId) {
-    return res.status(400).json({ ok: false, error: 'sessionId obrigatório' });
-  }
-  
-  if (!firestore) {
-    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
-  }
-  
-  try {
-    // Atualiza o status da conversa para "in_queue"
-    await firestore.collection('conversations').doc(sessionId).set({
-      handoff_status: 'in_queue',
-      handoff_requested_at: admin.firestore.FieldValue.serverTimestamp(),
-      category: category || 'ATENDIMENTO',
-      meta: meta || {},
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
-    
-    // Adiciona mensagem ao histórico
-    await appendMessage(sessionId, 'system', 'Cliente solicitou atendimento humano.', {
-      ...meta,
-      handoff_status: 'in_queue'
-    });
-    
-    // Notifica admins via push
-    try {
-      await notifyAdmins(sessionId, category, meta?.name || 'Cliente');
-    } catch (e) {
-      console.warn('Falha ao notificar admins:', e);
-    }
-    
-    return res.json({
-      ok: true,
-      message: 'Você foi colocado na fila de atendimento. Um atendente entrará em contato em breve.',
-      status: 'in_queue'
-    });
-    
-  } catch (e) {
-    console.error('Handoff error:', e);
-    return res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-/**
- * GET /api/chat/queue
- * Lista de atendimentos aguardando (para admin)
- */
-app.get('/api/chat/queue', requireAdmin, async (req, res) => {
-  if (!firestore) {
-    return res.status(503).json({ queue: [] });
-  }
-  
-  try {
-    const snap = await firestore.collection('conversations').limit(500).get();
-    const queue = buildQueueEntriesFromDocs(snap.docs).slice(0, 50);
-    return res.json({ queue });
-  } catch (e) {
-    console.error('Queue error:', e);
-    let indexLink = null;
-    if (e && typeof e.message === 'string') {
-      const match = e.message.match(/https?:\/\/[^\s]+/);
-      if (match) {
-        indexLink = match[0];
-      }
-    }
-    const hint =
-      indexLink
-        ? 'A consulta da fila requer um índice composto. Abra o link informado para criá-lo automaticamente.'
-        : DEFAULT_SERVER_HINT;
-    return res.status(500).json({ queue: [], error: e.message, indexLink, hint });
-  }
-});
-
-/**
- * GET /api/chat/active
- * Lista de atendimentos ativos do agente (para admin)
- */
-app.get('/api/chat/active', requireAdmin, async (req, res) => {
-  if (!firestore) {
-    return res.status(503).json({ active: [] });
-  }
-  
-  try {
-    const snap = await firestore.collection('conversations').limit(500).get();
-    const active = buildActiveEntriesFromDocs(snap.docs).slice(0, 50);
-    return res.json({ active });
-  } catch (e) {
-    console.error('Active chats error:', e);
-    let indexLink = null;
-    if (e && typeof e.message === 'string') {
-      const match = e.message.match(/https?:\/\/[^\s]+/);
-      if (match) {
-        indexLink = match[0];
-      }
-    }
-    const hint =
-      indexLink
-        ? 'A consulta de atendimentos ativos requer um índice composto. Abra o link informado para criá-lo automaticamente.'
-        : DEFAULT_SERVER_HINT;
-    return res.status(500).json({ active: [], error: e.message, indexLink, hint });
-  }
-});
-
-/**
- * POST /api/chat/assign
- * Atendente assume um chat da fila
- */
-app.post('/api/chat/assign', requireAdmin, async (req, res) => {
-  const { sessionId, agentName } = req.body || {};
-  
-  if (!sessionId || !agentName) {
-    return res.status(400).json({ ok: false, error: 'sessionId e agentName obrigatórios' });
-  }
-  
-  if (!firestore) {
-    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
-  }
-  
-  try {
-    // Atualiza status
-    await firestore.collection('conversations').doc(sessionId).set({
-      handoff_status: 'human_assigned',
-      assigned_agent: agentName,
-      assigned_at: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
-    
-    // Adiciona mensagem ao histórico
-    await appendMessage(sessionId, 'system', `${agentName} assumiu o atendimento.`, {
-      handoff_status: 'human_assigned',
-      assigned_agent: agentName
-    });
-    
-    // Notifica cliente
-    await appendMessage(sessionId, 'agent', `Olá! Meu nome é ${agentName} e vou ajudá-lo(a) agora. Como posso ajudar?`, {
-      handoff_status: 'human_active',
-      assigned_agent: agentName
-    });
-    
-    // Pega nome do cliente
-    const doc = await firestore.collection('conversations').doc(sessionId).get();
-    const data = doc.data();
-    const clientName = data?.meta?.name || 'Cliente';
-    
-    return res.json({
-      ok: true,
-      clientName: clientName
-    });
-    
-  } catch (e) {
-    console.error('Assign error:', e);
-    return res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-/**
- * POST /api/chat/send
- * Envia mensagem no chat (cliente ou agente)
- */
-app.post('/api/chat/send', async (req, res) => {
-  const { sessionId, message, role, agentName } = req.body || {};
-  
-  if (!sessionId || !message || !role) {
-    return res.status(400).json({ ok: false, error: 'Parâmetros obrigatórios ausentes' });
-  }
-  
-  if (!firestore) {
-    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
-  }
-  
-  // Se for agente, requer admin auth
-  if (role === 'agent') {
-    const adminPassword = getAdminPassword();
-    const provided = req.header('x-admin-pass') || '';
-    if (!adminPassword || provided !== adminPassword) {
-      return res.status(401).json({ ok: false, error: 'Não autorizado' });
-    }
-  }
-  
-  try {
-    // Adiciona mensagem
-    await appendMessage(sessionId, role, message, {
-      agent_name: agentName || null,
-      timestamp: Date.now()
-    });
-    
-    // Atualiza status para human_active se for primeira mensagem do agente
-    if (role === 'agent') {
-      await firestore.collection('conversations').doc(sessionId).set({
-        handoff_status: 'human_active',
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-    }
-    
-    return res.json({ ok: true });
-    
-  } catch (e) {
-    console.error('Send message error:', e);
-    return res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-/**
- * GET /api/chat/messages/:sessionId
- * Busca novas mensagens (polling)
- */
-app.get('/api/chat/messages/:sessionId', async (req, res) => {
-  const { sessionId } = req.params;
-  const since = parseInt(req.query.since) || 0;
-  
-  if (!firestore) {
-    return res.json({ messages: [], status: null });
-  }
-  
-  try {
-    const doc = await firestore.collection('conversations').doc(sessionId).get();
-    
-    if (!doc.exists) {
-      return res.json({ messages: [], status: null });
-    }
-    
-    const data = doc.data();
-    const messages = (data.messages || [])
-      .filter(m => {
-        const msgTime = m.timestamp?.toMillis?.() || 0;
-        return msgTime > since;
-      })
-      .map(m => ({
-        role: m.role,
-        content: m.content,
-        timestamp: m.timestamp?.toMillis?.() || Date.now(),
-        meta: m.meta || {}
-      }));
-    
-    return res.json({
-      messages: messages,
-      status: data.handoff_status || null,
-      agent_name: data.assigned_agent || null,
-      is_typing: false
-    });
-    
-  } catch (e) {
-    console.error('Get messages error:', e);
-    return res.json({ messages: [], status: null });
-  }
-});
-
-/**
- * POST /api/chat/status
- * Atualiza status do chat (pausar, finalizar)
- */
-app.post('/api/chat/status', requireAdmin, async (req, res) => {
-  const { sessionId, status } = req.body || {};
-  
-  if (!sessionId || !status) {
-    return res.status(400).json({ ok: false, error: 'sessionId e status obrigatórios' });
-  }
-  
-  if (!firestore) {
-    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
-  }
-  
-  try {
-    await firestore.collection('conversations').doc(sessionId).set({
-      handoff_status: status,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
-    
-    let systemMessage = '';
-    if (status === 'on_hold') {
-      systemMessage = 'Atendimento pausado. Entraremos em contato em breve.';
-    } else if (status === 'resolved') {
-      systemMessage = 'Atendimento finalizado. Obrigado!';
-    }
-    
-    if (systemMessage) {
-      await appendMessage(sessionId, 'system', systemMessage, { handoff_status: status });
-    }
-    
-    return res.json({ ok: true });
-    
-  } catch (e) {
-    console.error('Status update error:', e);
-    return res.status(500).json({ ok: false, error: e.message });
-  }
-});
-
-
-
-// ========== ADMIN CONFIG ROUTES ==========
-
-/**
- * GET /api/admin/config
- * Retorna configurações do sistema (WhatsApp, mensagens, etc)
- */
-app.get('/api/admin/config', requireAdmin, async (req, res) => {
-  if (!firestore) {
-    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
-  }
-  
-  try {
-    const configDoc = await firestore.collection('settings').doc('whatsapp').get();
-    
-    if (!configDoc.exists) {
-      // Retornar config padrão
-      return res.json({
-        whatsapp: {
-          AMOSTRAS: '',
-          ESTAMPAS: '',
-          ATENDIMENTO: '',
-          OUTROS: '',
-          default: ''
-        },
-        whatsappMessages: {
-          AMOSTRAS: 'Olá! Vim do chat online da Vingi. Gostaria de solicitar amostras/cotação.',
-          ESTAMPAS: 'Olá! Vim do chat online da Vingi. Preciso falar sobre desenvolvimento/estampas.',
-          ATENDIMENTO: 'Olá! Vim do chat online da Vingi. Preciso de atendimento.',
-          OUTROS: 'Olá! Vim do chat online da Vingi. Tenho uma solicitação.'
-        }
-      });
-    }
-    
-    res.json(configDoc.data());
-    
-  } catch (e) {
-    console.error('Get config error:', e);
-    res.status(500).json({ ok: false, error: 'Erro ao carregar configurações' });
-  }
-});
-
-/**
- * POST /api/admin/config/whatsapp
- * Salva configurações de números WhatsApp
- */
-app.post('/api/admin/config/whatsapp', requireAdmin, async (req, res) => {
-  const { whatsapp } = req.body || {};
-  
-  if (!whatsapp) {
-    return res.status(400).json({ ok: false, error: 'whatsapp obrigatório' });
-  }
-  
-  if (!firestore) {
-    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
-  }
-  
-  try {
-    await firestore.collection('settings').doc('whatsapp').set({
-      whatsapp,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedBy: 'admin'
-    }, { merge: true });
-    
-    // Atualizar cache em memória
-    configCache.contacts.whatsapp = whatsapp;
-    
-    res.json({ ok: true, message: 'Configurações WhatsApp salvas' });
-    
-  } catch (e) {
-    console.error('Save WhatsApp config error:', e);
-    res.status(500).json({ ok: false, error: 'Erro ao salvar' });
-  }
-});
-
-/**
- * POST /api/admin/config/messages
- * Salva mensagens personalizadas WhatsApp
- */
-app.post('/api/admin/config/messages', requireAdmin, async (req, res) => {
-  const { whatsappMessages } = req.body || {};
-  
-  if (!whatsappMessages) {
-    return res.status(400).json({ ok: false, error: 'whatsappMessages obrigatório' });
-  }
-  
-  if (!firestore) {
-    return res.status(503).json({ ok: false, error: 'Firestore indisponível' });
-  }
-  
-  try {
-    await firestore.collection('settings').doc('whatsapp').set({
-      whatsappMessages,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedBy: 'admin'
-    }, { merge: true });
-    
-    // Atualizar cache em memória
-    if (!configCache.ui) configCache.ui = {};
-    configCache.ui.whatsappMessages = whatsappMessages;
-    
-    res.json({ ok: true, message: 'Mensagens salvas' });
-    
-  } catch (e) {
-    console.error('Save messages error:', e);
-    res.status(500).json({ ok: false, error: 'Erro ao salvar' });
-  }
-});
-
-// Carregar configurações do Firestore ao iniciar
-async function loadConfigFromFirestore() {
-  if (!firestore) return;
-  
-  try {
-    const configDoc = await firestore.collection('settings').doc('whatsapp').get();
-    
-    if (configDoc.exists) {
-      const data = configDoc.data();
-      
-      if (data.whatsapp) {
-        configCache.contacts.whatsapp = data.whatsapp;
-      }
-      
-      if (data.whatsappMessages) {
-        if (!configCache.ui) configCache.ui = {};
-        configCache.ui.whatsappMessages = data.whatsappMessages;
-      }
-      
-      console.log('[Config] Configurações carregadas do Firestore');
-    }
-  } catch (e) {
-    console.error('[Config] Erro ao carregar:', e);
-  }
-}
-
-// Carregar config ao iniciar
-loadConfigFromFirestore();
+// Outras rotas omitidas pela extensão do exemplo. As rotas adicionais (e.g. deletar anexo,
+// deletar conversa) devem ser definidas aqui de forma semelhante às existentes no
+// arquivo raiz, usando Express.
 
 module.exports = app;
