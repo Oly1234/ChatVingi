@@ -217,7 +217,7 @@ function openDocModal(up, sessionId) {
         const extractedUrl = up.meta && up.meta.extractedUrl ? up.meta.extractedUrl : null;
 
         // Monta as ações do modal. Para download usamos um botão com evento que faz fetch
-        modalActions.innerHTML = `
+        if (modalActions) modalActions.innerHTML = `
             <button onclick="window.open('${streamUrl}', '_blank')" class="action-btn print" title="Abrir em nova aba"><i class="fas fa-expand"></i></button>
             <button id="modal-download-btn" class="action-btn download" title="Baixar Arquivo"><i class="fas fa-download"></i></button>
             ${whatsappClean ? `<a href="${waLink}" target="_blank" title="Contatar por WhatsApp" class="action-btn"><i class="fab fa-whatsapp"></i></a>` : ''}
