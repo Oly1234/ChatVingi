@@ -897,7 +897,7 @@ window.loadConfig = async function loadConfig() {
   } catch (e) {
     console.error('Load config error:', e);
   }
-}
+};
 
 window.saveWhatsAppConfig = async function saveWhatsAppConfig() {
   if (!adminPass) return;
