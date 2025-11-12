@@ -943,7 +943,7 @@ window.saveWhatsAppConfig = async function saveWhatsAppConfig() {
   }
 }
 
-async function saveMessagesConfig() {
+window.saveMessagesConfig = async function saveMessagesConfig() {
   if (!adminPass) return;
   
   const whatsappMessages = {
