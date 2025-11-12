@@ -268,8 +268,10 @@ function showAdminContent() {
 }
 
 function showLogin() {
-    $('#login-area').style.display = 'block';
-    $('#admin-container').style.display = 'none';
+    const loginArea = $('#login-area');
+    const adminContainer = $('#admin-container');
+    if (loginArea) loginArea.style.display = 'block';
+    if (adminContainer) adminContainer.style.display = 'none';
     adminPass = '';
     localStorage.removeItem('vingi-admin-pass');
     if ($('#admin-pass')) $('#admin-pass').value = '';
