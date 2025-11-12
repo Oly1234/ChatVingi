@@ -236,6 +236,7 @@ function showView(viewName) {
   if (viewName === 'queue') loadQueue();
   else if (viewName === 'active') loadActiveChats();
   else if (viewName === 'history') loadHistory();
+  else if (viewName === 'config') loadConfig();
 }
 
 $$('.nav-item').forEach(item => {
