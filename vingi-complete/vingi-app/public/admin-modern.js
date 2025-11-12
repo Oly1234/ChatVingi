@@ -975,9 +975,9 @@ window.saveMessagesConfig = async function saveMessagesConfig() {
     console.error('Save messages error:', e);
     showNotification('Erro', 'Falha ao salvar mensagens', 'danger');
   }
-}
+};
 
-  });
+});
 }
 
 // ========== POLLING ==========
