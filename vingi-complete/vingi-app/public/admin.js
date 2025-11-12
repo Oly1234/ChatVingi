@@ -253,8 +253,10 @@ function openDocModal(up, sessionId) {
 // --- Login and Tabs ---
 
 function showAdminContent() {
-    $('#login-area').style.display = 'none'; 
-    $('#admin-container').style.display = 'block'; 
+    const loginArea = $('#login-area');
+    const adminContainer = $('#admin-container');
+    if (loginArea) loginArea.style.display = 'none'; 
+    if (adminContainer) adminContainer.style.display = 'block'; 
     loadConfig().then(()=>{
         setupCategoryFilters();
         showTab('config');
