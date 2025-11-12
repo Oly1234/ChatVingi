@@ -124,7 +124,8 @@ window.addEventListener('click', function(event) {
 function closeConvDetailModal() {
     if (!convDetailModal) return;
     convDetailModal.style.display = 'none';
-    $('#conv-list-view').style.display = 'block';
+    const convListView = $('#conv-list-view');
+    if (convListView) convListView.style.display = 'block';
     listConvs();
 }
 if (modalCloseConvBtn) modalCloseConvBtn.onclick = closeConvDetailModal;
