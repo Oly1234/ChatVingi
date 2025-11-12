@@ -858,6 +858,122 @@ function renderHistory(conversations) {
       </div>
     `;
     list.appendChild(div);
+
+
+// ========== CONFIG MANAGEMENT ==========
+async function loadConfig() {
+  if (!adminPass) return;
+  
+  try {
+    const r = await fetch('/api/admin/config', {
+      headers: { 'x-admin-pass': adminPass }
+    });
+    
+    if (!r.ok) {
+      console.error('Failed to load config:', r.status);
+      return;
+    }
+    
+    const config = await r.json();
+    
+    // Preencher campos WhatsApp
+    if (config.whatsapp) {
+      $('#whatsapp-amostras').value = config.whatsapp.AMOSTRAS || '';
+      $('#whatsapp-estampas').value = config.whatsapp.ESTAMPAS || '';
+      $('#whatsapp-atendimento').value = config.whatsapp.ATENDIMENTO || '';
+      $('#whatsapp-default').value = config.whatsapp.default || '';
+    }
+    
+    // Preencher mensagens
+    if (config.whatsappMessages) {
+      $('#msg-amostras').value = config.whatsappMessages.AMOSTRAS || '';
+      $('#msg-estampas').value = config.whatsappMessages.ESTAMPAS || '';
+      $('#msg-atendimento').value = config.whatsappMessages.ATENDIMENTO || '';
+    }
+    
+  } catch (e) {
+    console.error('Load config error:', e);
+  }
+}
+
+async function saveWhatsAppConfig() {
+  if (!adminPass) return;
+  
+  const whatsapp = {
+    AMOSTRAS: $('#whatsapp-amostras').value.trim(),
+    ESTAMPAS: $('#whatsapp-estampas').value.trim(),
+    ATENDIMENTO: $('#whatsapp-atendimento').value.trim(),
+    OUTROS: $('#whatsapp-atendimento').value.trim(), // Mesmo que atendimento
+    default: $('#whatsapp-default').value.trim()
+  };
+  
+  // Validar formato
+  const phoneRegex = /^55\d{10,11}$/;
+  for (const [key, value] of Object.entries(whatsapp)) {
+    if (value && !phoneRegex.test(value)) {
+      showNotification('Erro', `Número ${key} inválido. Use formato: 5511999999999`, 'danger');
+      return;
+    }
+  }
+  
+  try {
+    const r = await fetch('/api/admin/config/whatsapp', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'x-admin-pass': adminPass 
+      },
+      body: JSON.stringify({ whatsapp })
+    });
+    
+    const data = await r.json();
+    
+    if (data.ok) {
+      showNotification('Sucesso!', 'Configurações WhatsApp salvas com sucesso', 'success');
+    } else {
+      showNotification('Erro', data.error || 'Falha ao salvar', 'danger');
+    }
+    
+  } catch (e) {
+    console.error('Save WhatsApp error:', e);
+    showNotification('Erro', 'Falha ao salvar configurações', 'danger');
+  }
+}
+
+async function saveMessagesConfig() {
+  if (!adminPass) return;
+  
+  const whatsappMessages = {
+    AMOSTRAS: $('#msg-amostras').value.trim(),
+    ESTAMPAS: $('#msg-estampas').value.trim(),
+    ATENDIMENTO: $('#msg-atendimento').value.trim(),
+    OUTROS: $('#msg-atendimento').value.trim()
+  };
+  
+  try {
+    const r = await fetch('/api/admin/config/messages', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'x-admin-pass': adminPass 
+      },
+      body: JSON.stringify({ whatsappMessages })
+    });
+    
+    const data = await r.json();
+    
+    if (data.ok) {
+      showNotification('Sucesso!', 'Mensagens salvas com sucesso', 'success');
+    } else {
+      showNotification('Erro', data.error || 'Falha ao salvar', 'danger');
+    }
+    
+  } catch (e) {
+    console.error('Save messages error:', e);
+    showNotification('Erro', 'Falha ao salvar mensagens', 'danger');
+  }
+}
+
   });
 }
 
