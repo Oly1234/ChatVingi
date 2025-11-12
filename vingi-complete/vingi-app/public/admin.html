@@ -181,8 +181,97 @@
       
       <!-- CONFIG VIEW -->
       <div id="config-view" class="view-content" style="display:none;">
+        
+        <!-- WhatsApp Configuration -->
         <div class="config-section">
-          <h3>Configurações de Equipe</h3>
+          <div class="config-header">
+            <h3><i class="fab fa-whatsapp" style="color:#25D366;"></i> Configuração WhatsApp</h3>
+            <p>Configure os números de WhatsApp por categoria de atendimento</p>
+          </div>
+          
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="whatsapp-amostras">
+                <i class="fas fa-box"></i> Comercial (Amostras/Cotação)
+              </label>
+              <input type="tel" id="whatsapp-amostras" placeholder="Ex: 5511999998888" />
+              <small>Formato: código país + DDD + número (sem espaços)</small>
+            </div>
+            
+            <div class="config-field">
+              <label for="whatsapp-estampas">
+                <i class="fas fa-palette"></i> Desenvolvimento (Estampas)
+              </label>
+              <input type="tel" id="whatsapp-estampas" placeholder="Ex: 5511999997777" />
+              <small>Formato: código país + DDD + número (sem espaços)</small>
+            </div>
+            
+            <div class="config-field">
+              <label for="whatsapp-atendimento">
+                <i class="fas fa-headset"></i> Suporte (Atendimento Geral)
+              </label>
+              <input type="tel" id="whatsapp-atendimento" placeholder="Ex: 5511999996666" />
+              <small>Formato: código país + DDD + número (sem espaços)</small>
+            </div>
+            
+            <div class="config-field">
+              <label for="whatsapp-default">
+                <i class="fas fa-phone"></i> Número Padrão (Fallback)
+              </label>
+              <input type="tel" id="whatsapp-default" placeholder="Ex: 5511999999999" />
+              <small>Usado quando categoria não tem número específico</small>
+            </div>
+          </div>
+          
+          <div class="config-actions">
+            <button class="btn btn-primary" id="btn-save-whatsapp">
+              <i class="fas fa-save"></i> Salvar Configurações WhatsApp
+            </button>
+          </div>
+        </div>
+        
+        <!-- Messages Configuration -->
+        <div class="config-section" style="margin-top:32px;">
+          <div class="config-header">
+            <h3><i class="fas fa-message"></i> Mensagens Personalizadas</h3>
+            <p>Configure as mensagens iniciais do WhatsApp por categoria</p>
+          </div>
+          
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="msg-amostras">
+                Mensagem: Comercial (Amostras)
+              </label>
+              <textarea id="msg-amostras" rows="2" placeholder="Ex: Olá! Vim do chat da Vingi. Preciso de amostras..."></textarea>
+            </div>
+            
+            <div class="config-field">
+              <label for="msg-estampas">
+                Mensagem: Desenvolvimento (Estampas)
+              </label>
+              <textarea id="msg-estampas" rows="2" placeholder="Ex: Olá! Vim do chat da Vingi. Preciso falar sobre desenvolvimento..."></textarea>
+            </div>
+            
+            <div class="config-field">
+              <label for="msg-atendimento">
+                Mensagem: Suporte (Atendimento)
+              </label>
+              <textarea id="msg-atendimento" rows="2" placeholder="Ex: Olá! Vim do chat da Vingi. Preciso de atendimento..."></textarea>
+            </div>
+          </div>
+          
+          <div class="config-actions">
+            <button class="btn btn-primary" id="btn-save-messages">
+              <i class="fas fa-save"></i> Salvar Mensagens
+            </button>
+          </div>
+        </div>
+        
+        <!-- System Configuration -->
+        <div class="config-section" style="margin-top:32px;">
+          <div class="config-header">
+            <h3><i class="fas fa-cog"></i> Configurações do Sistema</h3>
+          </div>
           
           <div class="team-list" id="team-list">
             <div class="team-item">
