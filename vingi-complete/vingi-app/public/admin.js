@@ -111,8 +111,8 @@ async function downloadAttachment(sessionId, attachmentId, fileName) {
 function closeDocModal() {
     if (!docModal) return;
     docModal.style.display = 'none';
-    modalViewer.innerHTML = '<p class="doc-preview-unavailable">Carregando visualizador...</p>';
-    modalActions.innerHTML = '';
+    if (modalViewer) modalViewer.innerHTML = '<p class="doc-preview-unavailable">Carregando visualizador...</p>';
+    if (modalActions) modalActions.innerHTML = '';
 }
 
 if (modalCloseDocBtn) modalCloseDocBtn.onclick = closeDocModal;
