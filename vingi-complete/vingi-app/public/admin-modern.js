@@ -863,9 +863,8 @@ function renderHistory(conversations) {
     `;
     list.appendChild(div);
 
-
-// ========== CONFIG MANAGEMENT ==========
-async function loadConfig() {
+// ========== CONFIG MANAGEMENT (exportadas para window) ==========
+window.loadConfig = async function loadConfig() {
   if (!adminPass) return;
   
   try {
