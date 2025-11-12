@@ -246,7 +246,7 @@ function openDocModal(up, sessionId) {
 
     } catch (e) {
         console.error('openDocModal error', e);
-        modalViewer.innerHTML = '<p class="doc-preview-unavailable">Erro ao preparar visualização.</p>';
+        if (modalViewer) modalViewer.innerHTML = '<p class="doc-preview-unavailable">Erro ao preparar visualização.</p>';
     }
 }
 
