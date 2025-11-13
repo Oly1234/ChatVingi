@@ -480,10 +480,16 @@ async function loadConfig(){
     const chips = j.ui?.chips || []; 
     const kbContextual = j.kbContextual || {}; 
     vapidPublicKey = j.vapidPublicKey || '';
-    $('#c-prompt').value = j.prompt || '';
-    $('#c-kbgeneral').value = j.kbGeneral || ''; 
-    $('#c-terms-wa').value = j.termsWhatsapp || '';
-    $('#c-initial-message').value = j.initialMessage || ''; 
+    
+    const promptEl = $('#c-prompt');
+    const kbGeneralEl = $('#c-kbgeneral');
+    const termsWaEl = $('#c-terms-wa');
+    const initialMsgEl = $('#c-initial-message');
+    
+    if (promptEl) promptEl.value = j.prompt || '';
+    if (kbGeneralEl) kbGeneralEl.value = j.kbGeneral || ''; 
+    if (termsWaEl) termsWaEl.value = j.termsWhatsapp || ''; 
+    if (initialMsgEl) initialMsgEl.value = j.initialMessage || ''; 
     dynamicDepartments = [];
     const chipMap = new Map();
     if (Array.isArray(chips)) {
